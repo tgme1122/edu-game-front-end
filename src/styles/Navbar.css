@@ -1,0 +1,395 @@
+/* =========================
+   NAVBAR — iOS Glass + Sticky
+   (Full replacement)
+========================= */
+
+.navbar{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+
+  /* crisp glass */
+  background: rgba(255,255,255,0.16);
+  border-bottom: 1px solid rgba(255,255,255,0.26);
+
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+
+  /* IMPORTANT: blur artefaktlarni kamaytiradi */
+  isolation: isolate;
+}
+
+html[data-theme="dark"] .navbar{
+  background: rgba(0,0,0,0.30);
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+
+  box-shadow: 0 18px 55px rgba(0,0,0,0.45);
+}
+
+
+.navbar *{
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.navbar-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height: 72px;
+  gap: 16px;
+}
+
+/* LOGO */
+.logo{
+  font-weight: 900;
+  font-size: 18px;
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  color: var(--text);
+}
+
+
+.avatar{
+  width: 34px;
+  height: 34px;
+  border-radius: 14px;
+  display:grid;
+  place-items:center;
+  overflow:hidden; /* ✅ rasm chiqib ketmasin */
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: var(--text);
+}
+
+.avatar-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display:block;
+}
+
+/* optional logo chip (agar icon bo'lsa chiroyli ko'rinadi) */
+.logo-badge{
+  width: 36px;
+  height: 36px;
+  border-radius: 14px;
+  display:grid;
+  place-items:center;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+html[data-theme="dark"] .logo-badge{
+  background: rgba(0,0,0,0.18);
+  border-color: rgba(255,255,255,0.14);
+}
+
+/* LINKS */
+.nav-links{
+  display:flex;
+  gap: 26px;
+  align-items:center;
+}
+
+.nav-links a{
+  color: var(--muted);
+  font-weight: 800;
+  transition: color .2s ease, transform .15s ease;
+}
+
+.nav-links a:hover{
+  color: rgba(34,211,238,0.95);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .nav-links a:hover{
+  color: rgba(124,58,237,0.95);
+}
+
+/* RIGHT SIDE ACTIONS (button + toggle) */
+.nav-actions{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+}
+
+/* PRIMARY BTN -> glass (no fixed color) */
+.primary-btn{
+  background: rgba(255,255,255,0.10);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.22);
+
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-weight: 900;
+  cursor: pointer;
+
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.22);
+
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+
+.primary-btn:hover{
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.25);
+}
+
+.primary-btn:active{
+  transform: scale(0.98);
+}
+
+html[data-theme="dark"] .primary-btn{
+  background: rgba(0,0,0,0.22);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+/* =========================
+   TOGGLE (iOS style)
+   HTML kerak bo'ladi: button/div class="theme-toggle"
+========================= */
+
+.theme-toggle{
+  width: 46px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.10);
+
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+
+  box-shadow:
+    0 12px 32px rgba(0,0,0,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.20);
+
+  position: relative;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+
+.theme-toggle:active{ transform: scale(0.98); }
+
+.theme-toggle .knob{
+  position:absolute;
+  top: 50%;
+  left: 5px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.28);
+  border: 1px solid rgba(255,255,255,0.30);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  transition: left .22s ease;
+}
+
+/* dark state */
+html[data-theme="dark"] .theme-toggle{
+  background: rgba(0,0,0,0.22);
+  border-color: rgba(255,255,255,0.14);
+}
+
+html[data-theme="dark"] .theme-toggle .knob{
+  left: 19px;
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.18);
+}
+
+/* Responsive */
+@media (max-width: 860px){
+  .nav-links{ display:none; } /* keyin burger menu qilamiz */
+}
+
+
+
+/* =========================
+   USER DROPDOWN
+========================= */
+
+.user-menu{
+  position: relative;
+}
+
+.user-btn{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+
+  background: rgba(255,255,255,0.10);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.22);
+
+  padding: 8px 12px;
+  border-radius: 16px;
+  font-weight: 900;
+  cursor: pointer;
+
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.22);
+
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+
+.user-btn:hover{
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.25);
+}
+
+html[data-theme="dark"] .user-btn{
+  background: rgba(0,0,0,0.22);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+.avatar{
+  width: 34px;
+  height: 34px;
+  border-radius: 14px;
+  display:grid;
+  place-items:center;
+
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: var(--text);
+}
+
+.user-meta{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  line-height: 1.05;
+}
+
+.user-name{
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.user-role{
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.chev{
+  margin-left: 6px;
+  opacity: .85;
+  transition: transform .18s ease;
+}
+.chev.open{
+  transform: rotate(180deg);
+}
+
+.dropdown{
+  position:absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 190px;
+  padding: 8px;
+
+  border-radius: 18px;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.22);
+
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+
+  box-shadow: 0 18px 55px rgba(0,0,0,0.18);
+}
+
+html[data-theme="dark"] .dropdown{
+  background: rgba(0,0,0,0.30);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow: 0 18px 55px rgba(0,0,0,0.55);
+}
+
+.dd-item{
+  width: 100%;
+  display:flex;
+  align-items:center;
+  gap: 10px;
+
+  padding: 10px 12px;
+  border-radius: 14px;
+
+  color: var(--text);
+  font-weight: 900;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+
+  transition: background .15s ease, transform .12s ease;
+}
+
+.dd-item:hover{
+  background: rgba(255,255,255,0.14);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .dd-item:hover{
+  background: rgba(255,255,255,0.08);
+}
+
+.dd-item.danger{
+  color: rgba(239,68,68,0.95);
+}
+
+.auth-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.ghost-btn{
+  height:40px;
+  padding:0 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.06);
+  color: var(--text, #eaf0ff);
+  cursor:pointer;
+  font-weight:600;
+  transition: transform .14s ease, filter .14s ease, background .14s ease;
+}
+
+.ghost-btn:hover{
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.ghost-btn:active{
+  transform: translateY(0px);
+}

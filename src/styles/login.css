@@ -1,0 +1,177 @@
+/* ===============================
+   THEME VARIABLES
+=================================*/
+
+:root{
+  --card-bg: rgba(255,255,255,0.08);
+  --card-border: rgba(255,255,255,0.18);
+  --text-color: #ffffff;
+  --muted-color: rgba(255,255,255,0.75);
+
+  --input-bg: rgba(255,255,255,0.08);
+  --input-border: rgba(255,255,255,0.2);
+
+  --btn-bg: rgba(255,255,255,0.15);
+  --btn-border: rgba(255,255,255,0.3);
+
+  --error-bg: rgba(255,0,0,0.15);
+  --error-border: rgba(255,0,0,0.3);
+}
+
+/* 🔥 LIGHT MODE */
+[data-theme="light"]{
+  --card-bg: rgba(255,255,255,0.7);
+  --card-border: rgba(0,0,0,0.08);
+  --text-color: #111;
+  --muted-color: rgba(0,0,0,0.65);
+
+  --input-bg: rgba(255,255,255,0.9);
+  --input-border: rgba(0,0,0,0.15);
+
+  --btn-bg: rgba(0,0,0,0.08);
+  --btn-border: rgba(0,0,0,0.15);
+
+  --error-bg: rgba(255,0,0,0.08);
+  --error-border: rgba(200,0,0,0.2);
+}
+
+/* ===============================
+   LAYOUT
+=================================*/
+
+.login-page{
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+/* ===============================
+   CARD (Glass)
+=================================*/
+
+.login-card{
+  width: min(420px,100%);
+  padding: 28px;
+  border-radius: 20px;
+
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
+/* ===============================
+   TEXT
+=================================*/
+
+.login-title{
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.login-subtitle{
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted-color);
+}
+
+/* ===============================
+   FORM
+=================================*/
+
+.login-form{
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.login-field{
+  display: grid;
+  gap: 6px;
+}
+
+.login-field span{
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-color);
+}
+
+.login-field input{
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-color);
+  padding: 0 12px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.login-field input::placeholder{
+  color: var(--muted-color);
+}
+
+.login-field input:focus{
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.25);
+}
+
+/* ===============================
+   BUTTON
+=================================*/
+
+.login-btn{
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text-color);
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.login-btn:hover{
+  transform: translateY(-2px);
+}
+
+.login-btn:disabled{
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===============================
+   ERROR
+=================================*/
+
+.login-error{
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--text-color);
+  font-size: 13px;
+}
+
+/* ===============================
+   FOOTER
+=================================*/
+
+.login-footer{
+  margin-top: 6px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted-color);
+}
+
+.login-link{
+  font-weight: 800;
+  color: var(--text-color);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--muted-color);
+}

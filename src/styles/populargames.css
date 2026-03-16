@@ -1,0 +1,203 @@
+.popular-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.popular-title{
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.popular-sub{
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+/* GRID */
+.popular-grid{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+/* CARD — glass */
+.popular-card{
+  padding: 22px;
+  display:block;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+
+  transition: transform .18s ease, box-shadow .22s ease, border-color .2s ease;
+}
+
+/* iOS shimmer */
+.popular-card::before{
+  content:"";
+  position:absolute;
+  inset:-45%;
+  background: radial-gradient(circle at 20% 20%,
+    rgba(255,255,255,0.26),
+    transparent 55%);
+  transform: rotate(12deg);
+  opacity: .55;
+  pointer-events:none;
+}
+
+html[data-theme="dark"] .popular-card::before{
+  background: radial-gradient(circle at 20% 20%,
+    rgba(255,255,255,0.10),
+    transparent 55%);
+  opacity: .65;
+}
+
+/* soft neon blob */
+.popular-card::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 80% 10%,
+    rgba(34,211,238,0.18),
+    transparent 55%);
+  filter: blur(18px);
+  opacity: .55;
+  pointer-events:none;
+}
+
+html[data-theme="dark"] .popular-card::after{
+  background: radial-gradient(circle at 80% 10%,
+    rgba(124,58,237,0.22),
+    transparent 55%);
+  opacity: .75;
+}
+
+.popular-card:hover{
+  transform: translateY(-7px);
+  box-shadow: 0 34px 95px rgba(0,0,0,0.18);
+  border-color: rgba(255,255,255,0.30);
+}
+
+html[data-theme="dark"] .popular-card:hover{
+  box-shadow: 0 40px 110px rgba(0,0,0,0.60);
+  border-color: rgba(255,255,255,0.18);
+}
+
+/* TOP ROW */
+.popular-top{
+  display:flex;
+  justify-content:space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+/* BADGES — glass chips (no fixed color) */
+.badge-subject, .badge-level{
+  font-size: 12px;
+  font-weight: 900;
+  padding: 8px 12px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: var(--text);
+
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+
+  box-shadow:
+    0 10px 28px rgba(0,0,0,0.10),
+    inset 0 1px 0 rgba(255,255,255,0.20);
+}
+
+html[data-theme="dark"] .badge-subject,
+html[data-theme="dark"] .badge-level{
+  background: rgba(0,0,0,0.18);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+/* TITLES / TEXT */
+.popular-card h3{
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  position: relative;
+  z-index: 1;
+}
+
+.popular-card p{
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+.popular-meta{
+  margin-top: 14px;
+  display:flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  position: relative;
+  z-index: 1;
+}
+
+/* CTA ROW */
+.popular-cta{
+  margin-top: 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(255,255,255,0.18);
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .popular-cta{
+  border-top-color: rgba(255,255,255,0.12);
+}
+
+.cta-text{
+  font-weight: 900;
+  color: var(--text);
+}
+
+.cta-arrow{
+  font-weight: 900;
+  font-size: 18px;
+  color: rgba(34,211,238,0.95);
+}
+
+html[data-theme="dark"] .cta-arrow{
+  color: rgba(124,58,237,0.95);
+}
+
+/* Responsive */
+@media (max-width: 980px){
+  .popular-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px){
+  .popular-head{ flex-direction: column; align-items: flex-start; }
+  .popular-grid{ grid-template-columns: 1fr; }
+}

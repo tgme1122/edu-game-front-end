@@ -1,0 +1,112 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #eaf4ff, #dff7ff);
+}
+
+/* LAYOUT */
+.wrapper {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+}
+
+/* LEFT CARD */
+.wheelCard {
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.winner {
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 20px;
+  color: white;
+  background: linear-gradient(90deg,#22c55e,#3b82f6);
+}
+
+.count {
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.spinBtn {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.spinBtn:hover {
+  transform: scale(1.05);
+}
+
+/* RIGHT CARD */
+.listCard {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.addBox {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.addBox input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.addBox button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #22c55e;
+  color: white;
+  cursor: pointer;
+}
+
+.studentList {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.student {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  margin-bottom: 6px;
+}
+
+.student button {
+  border: none;
+  background: red;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .wrapper {
+    grid-template-columns: 1fr;
+  }
+}

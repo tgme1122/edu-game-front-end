@@ -1,0 +1,20 @@
+.gd-top{ display:flex; justify-content:space-between; align-items:center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.gd-pills{ display:flex; gap: 10px; flex-wrap: wrap; }
+.gd-pill{ padding: 8px 12px; border-radius: 999px; font-weight: 900; font-size: 12px; background: rgba(14,165,233,.12); color:#0369a1; }
+.gd-pill.green{ background: rgba(16,185,129,.12); color:#047857; }
+.gd-pill.gray{ background: rgba(148,163,184,.16); color:#334155; }
+
+.gd-hero{ padding: 26px; display:grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+.gd-title{ font-size: 44px; font-weight: 900; letter-spacing: -0.02em; }
+.gd-desc{ margin-top: 10px; color:#475569; font-weight: 650; line-height: 1.7; }
+
+.gd-meta{ margin-top: 14px; display:flex; gap: 10px; flex-wrap: wrap; }
+.gd-meta-item{ padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.85); border: 1px solid rgba(226,232,240,.9); font-weight: 900; color:#0f172a; }
+
+.gd-box{ padding: 18px; border-radius: 18px; background: rgba(255,255,255,.78); border: 1px solid rgba(226,232,240,.9); }
+.gd-box-h{ font-weight: 900; margin-bottom: 10px; }
+.gd-ul{ margin-left: 16px; color:#334155; font-weight: 700; line-height: 1.8; }
+
+.gd-soon{ margin-top: 16px; padding: 14px; border-radius: 16px; background: rgba(255,163,26,.14); color:#854d0e; font-weight: 900; }
+
+@media (max-width: 980px){ .gd-hero{ grid-template-columns: 1fr; } }

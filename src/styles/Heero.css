@@ -1,0 +1,266 @@
+/* =========================
+   Heero.css — iOS Glass Hero
+   (Full file replacement)
+========================= */
+
+/* Local vars (global.css dagi vars bilan ishlaydi ham) */
+:root{
+  --text: #0f172a;
+  --muted: rgba(15, 23, 42, 0.65);
+}
+
+html[data-theme="dark"]{
+  --text: #e5e7eb;
+  --muted: rgba(229,231,235,0.70);
+}
+
+/* HERO — faqat glow layer, body wallpaper ko‘rinib turadi */
+.hero{
+  padding: 80px 0;
+  background:
+    radial-gradient(900px 500px at 20% 20%, rgba(124,58,237,0.12), transparent 60%),
+    radial-gradient(900px 500px at 80% 10%, rgba(34,211,238,0.10), transparent 60%),
+    radial-gradient(800px 500px at 60% 90%, rgba(79,70,229,0.08), transparent 60%);
+}
+
+.hero-inner{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.hero-left{ flex: 1; }
+
+.hero-left h1{
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-top: 20px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.hero-left h1 span{
+  background: linear-gradient(90deg, rgba(34,211,238,0.95), rgba(124,58,237,0.95));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-left p{
+  margin-top: 18px;
+  color: var(--muted);
+  max-width: 520px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+/* ===== Glass Badge ===== */
+.badge{
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  padding: 10px 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text);
+
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.22);
+}
+
+html[data-theme="dark"] .badge{
+  background: rgba(0,0,0,0.22);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+/* ===== Buttons wrapper ===== */
+.hero-buttons{
+  margin-top: 26px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ==================================================
+   iOS GLASS BUTTONS (IMPORTANT)
+   - btn-primary/btn-outline ham rangsiz bo‘ladi
+   - orqa fonni olib blur qiladi (material)
+================================================== */
+.hero .btn,
+.hero .btn-primary,
+.hero .btn-outline{
+  position: relative;
+  border-radius: 16px;
+  padding: 12px 20px;
+  font-weight: 800;
+  cursor: pointer;
+
+  background: rgba(255,255,255,0.10) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
+
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.22) !important;
+
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+  overflow: hidden;
+}
+
+/* iOS-like highlight */
+.hero .btn::before,
+.hero .btn-primary::before,
+.hero .btn-outline::before{
+  content:"";
+  position:absolute;
+  inset:-40%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.30), transparent 55%);
+  transform: rotate(12deg);
+  opacity: 0.6;
+  pointer-events:none;
+}
+
+html[data-theme="dark"] .hero .btn::before,
+html[data-theme="dark"] .hero .btn-primary::before,
+html[data-theme="dark"] .hero .btn-outline::before{
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.10), transparent 55%);
+}
+
+.hero .btn:hover,
+.hero .btn-primary:hover,
+.hero .btn-outline:hover{
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.25) !important;
+}
+
+.hero .btn:active,
+.hero .btn-primary:active,
+.hero .btn-outline:active{
+  transform: scale(0.98);
+}
+
+/* Dark mode buttons */
+html[data-theme="dark"] .hero .btn,
+html[data-theme="dark"] .hero .btn-primary,
+html[data-theme="dark"] .hero .btn-outline{
+  background: rgba(0,0,0,0.22) !important;
+  border-color: rgba(255,255,255,0.14) !important;
+
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.10) !important;
+}
+
+/* ===== Right Card (glass) ===== */
+.hero-right .hero-card{
+  border-radius: 24px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  padding: 26px;
+
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.22);
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* subtle neon shimmer */
+.hero-right .hero-card::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 70% 20%, rgba(34,211,238,0.22), transparent 55%);
+  filter: blur(18px);
+  opacity: .6;
+  pointer-events:none;
+}
+
+html[data-theme="dark"] .hero-right .hero-card{
+  background: rgba(0,0,0,0.22);
+  border-color: rgba(255,255,255,0.14);
+  box-shadow:
+    0 30px 100px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+html[data-theme="dark"] .hero-right .hero-card::after{
+  background: radial-gradient(circle at 70% 20%, rgba(124,58,237,0.26), transparent 55%);
+}
+
+.hero-right .hero-card h3{
+  color: var(--text);
+  margin: 0 0 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-right .hero-card h2{
+  color: var(--text);
+  margin: 8px 0 10px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-right .hero-card p{
+  color: var(--muted);
+  line-height: 1.55;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+/* TOP tag chip */
+.top-tag{
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 900;
+  letter-spacing: .02em;
+
+  color: rgba(34,211,238,0.95);
+  background: rgba(34,211,238,0.10);
+  border: 1px solid rgba(34,211,238,0.18);
+  width: fit-content;
+  margin: 6px 0 2px;
+
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .top-tag{
+  color: rgba(124,58,237,0.95);
+  background: rgba(124,58,237,0.10);
+  border-color: rgba(124,58,237,0.16);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 960px){
+  .hero-inner{ flex-direction: column; align-items: flex-start; }
+  .hero-left h1{ font-size: 42px; }
+  .hero-right{ width: 100%; }
+}
