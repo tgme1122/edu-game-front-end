@@ -24,5 +24,5 @@ export function Badge({ className, variant = "default", ...props }: BadgeProps) 
 
   return <div className={cn(base, styles, className)} {...props} />;
 }
-export * from "./badge";
+
 

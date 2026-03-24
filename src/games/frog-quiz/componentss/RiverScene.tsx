@@ -4,7 +4,7 @@ import { DECORATIVE_LANES, GAMEPLAY_PATHS } from "../data/gameplayPaths";
 import { FrogActor } from "./FrogActor";
 import { GameplayPadLayer } from "./GameplayPadLayer";
 import { LilyPadFlowLayer } from "./LilyPadFlowLayer";
-import type { FrogActorHandle, TeamId } from "../types";
+import type {FrogActorHandle, TeamId } from "../types";
 
 type FrogRefs = React.MutableRefObject<Record<TeamId, FrogActorHandle | null>>;
 

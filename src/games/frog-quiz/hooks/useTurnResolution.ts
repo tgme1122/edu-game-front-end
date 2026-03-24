@@ -1,26 +1,19 @@
 import { useEffect, useRef } from "react";
-import { FINALE_PATHS, GAMEPLAY_PATHS } from "../data/gameplayPaths";
-import { wait } from "../lib/wait";
 import { useFrogQuizStore } from "../store/useFrogQuizStore";
-import type {
-  FrogActorHandle,
-  ResolutionResult,
-  TeamId,
-  Winner,
-} from "../types";
+import type { MutableRefObject } from "react";
+import type { ResolutionResult, TeamId } from "../types";
+import type { CanvasRiverBoardHandle } from "../componentss/RiverBoard";
 
-type FrogRefs = React.MutableRefObject<Record<TeamId, FrogActorHandle | null>>;
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-type AudioApi = {
-  playJump: () => void;
-  playSplash: () => void;
-  playSuccess: () => void;
-  playWin: () => void;
-};
+// Keep in sync with the gameplay path length inside `CanvasRiverBoard`.
+const MAX_STEP = 4;
 
-export function useTurnResolution(frogRefs: FrogRefs, audio: AudioApi) {
+type BoardRef = MutableRefObject<CanvasRiverBoardHandle | null>;
+
+export function useTurnResolution(boardRef: BoardRef) {
   const phase = useFrogQuizStore((s) => s.phase);
-  const questionIndex = useFrogQuizStore((s) => s.questionIndex);
   const runningRef = useRef(false);
 
   useEffect(() => {
@@ -44,12 +37,10 @@ export function useTurnResolution(frogRefs: FrogRefs, audio: AudioApi) {
 
           return {
             teamId,
-            answer: team.lockedAnswer,
             isCorrect,
-            nextPadIndex: isCorrect
-              ? Math.min(frog.padIndex + 1, GAMEPLAY_PATHS[teamId].length - 1)
-              : frog.padIndex,
-            willLoseLife: !isCorrect,
+            nextStep: isCorrect
+              ? Math.min(frog.step + 1, MAX_STEP)
+              : frog.step,
             isEliminated,
           };
         }
@@ -57,23 +48,16 @@ export function useTurnResolution(frogRefs: FrogRefs, audio: AudioApi) {
 
       await Promise.all(
         results.map(async (result) => {
-          const actor = frogRefs.current[result.teamId];
-          if (!actor) return;
-
-          await actor.pulseLock();
-
           if (result.isCorrect) {
-            audio.playJump();
-            await actor.jumpToPad(GAMEPLAY_PATHS[result.teamId][result.nextPadIndex]);
-            audio.playSuccess();
+            await boardRef.current?.jumpTeam(result.teamId, result.nextStep);
           } else {
-            audio.playSplash();
-            await actor.sink();
+            await boardRef.current?.sinkTeam(result.teamId);
 
             if (!result.isEliminated) {
-              await wait(220);
-              actor.resetTo(
-                GAMEPLAY_PATHS[result.teamId][store.frogs[result.teamId].padIndex]
+              await wait(160);
+              boardRef.current?.resetTeam(
+                result.teamId,
+                store.frogs[result.teamId].step
               );
             }
           }
@@ -81,27 +65,23 @@ export function useTurnResolution(frogRefs: FrogRefs, audio: AudioApi) {
       );
 
       store.finishResolution(results);
+
       const after = useFrogQuizStore.getState();
 
       if (after.phase === "endgame") {
         if (after.winner && after.winner !== "draw") {
-          const winner = after.winner as Exclude<Winner, "draw" | null>;
-          const actor = frogRefs.current[winner];
-          if (actor) {
-            audio.playWin();
-            const start = GAMEPLAY_PATHS[winner][after.frogs[winner].padIndex];
-            await actor.finalRunToLand([start, ...FINALE_PATHS[winner]]);
-          }
+          const winTeam = after.winner;
+          await boardRef.current?.finaleTeam(winTeam, after.frogs[winTeam].step);
         }
         return;
       }
 
-      await wait(500);
-      useFrogQuizStore.getState().prepareNextQuestion();
+      await wait(650);
+      useFrogQuizStore.getState().prepareNextRound();
     };
 
     run().finally(() => {
       runningRef.current = false;
     });
-  }, [phase, questionIndex, frogRefs, audio]);
+  }, [phase, boardRef]);
 }

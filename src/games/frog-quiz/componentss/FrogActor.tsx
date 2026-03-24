@@ -20,6 +20,7 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
 
     const setPosition = (pos: Vec2) => {
       if (!rootRef.current) return;
+
       gsap.set(rootRef.current, {
         left: `${pos.x}%`,
         top: `${pos.y}%`,
@@ -28,9 +29,22 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
         opacity: 1,
         scale: 1,
         rotate: 0,
+        x: 0,
         y: 0,
       });
-      gsap.set(shadowRef.current, { scale: 1, opacity: 0.28 });
+
+      if (shadowRef.current) {
+        gsap.set(shadowRef.current, { scale: 1, opacity: 0.28 });
+      }
+
+      if (bodyRef.current) {
+        gsap.set(bodyRef.current, {
+          rotate: 0,
+          scale: 1,
+          scaleX: 1,
+          scaleY: 1,
+        });
+      }
     };
 
     useLayoutEffect(() => {
@@ -38,25 +52,30 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
     }, [initialPosition.x, initialPosition.y]);
 
     useImperativeHandle(ref, () => ({
-      jumpToPad: (pad) =>
+      jumpToPad: (pad: Vec2) =>
         new Promise<void>((resolve) => {
+          const root = rootRef.current;
+          const body = bodyRef.current;
+          const shadow = shadowRef.current;
+
+          if (!root || !body || !shadow) {
+            resolve();
+            return;
+          }
+
           const tl = gsap.timeline({ onComplete: resolve });
 
-          tl.to(bodyRef.current, { scaleX: 1.08, scaleY: 0.92, duration: 0.08 });
-          tl.to(
-            shadowRef.current,
-            { scale: 0.72, opacity: 0.18, duration: 0.16 },
-            0
-          );
+          tl.to(body, { scaleX: 1.08, scaleY: 0.92, duration: 0.08 });
+          tl.to(shadow, { scale: 0.72, opacity: 0.18, duration: 0.16 }, 0);
 
-          tl.to(rootRef.current, {
+          tl.to(root, {
             y: -46,
             duration: 0.18,
             ease: "power2.out",
           });
 
           tl.to(
-            rootRef.current,
+            root,
             {
               left: `${pad.x}%`,
               top: `${pad.y}%`,
@@ -66,14 +85,14 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
             0.08
           );
 
-          tl.to(rootRef.current, {
+          tl.to(root, {
             y: 0,
             duration: 0.26,
             ease: "bounce.out",
           });
 
           tl.to(
-            bodyRef.current,
+            body,
             {
               scaleX: 0.96,
               scaleY: 1.06,
@@ -84,18 +103,24 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
             "-=0.08"
           );
 
-          tl.to(
-            shadowRef.current,
-            { scale: 1, opacity: 0.28, duration: 0.16 },
-            "-=0.18"
-          );
+          tl.to(shadow, { scale: 1, opacity: 0.28, duration: 0.16 }, "-=0.18");
+          tl.set(body, { scaleX: 1, scaleY: 1, scale: 1, rotate: 0 });
         }),
 
       sink: () =>
         new Promise<void>((resolve) => {
+          const root = rootRef.current;
+          const body = bodyRef.current;
+          const shadow = shadowRef.current;
+
+          if (!root || !body || !shadow) {
+            resolve();
+            return;
+          }
+
           const tl = gsap.timeline({ onComplete: resolve });
 
-          tl.to(rootRef.current, {
+          tl.to(root, {
             x: 8,
             duration: 0.06,
             repeat: 3,
@@ -103,12 +128,12 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
             ease: "none",
           });
 
-          tl.to(bodyRef.current, {
+          tl.to(body, {
             rotate: -12,
             duration: 0.12,
           });
 
-          tl.to(rootRef.current, {
+          tl.to(root, {
             y: 36,
             opacity: 0,
             scale: 0.78,
@@ -116,26 +141,30 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
             ease: "power2.in",
           });
 
-          tl.to(
-            shadowRef.current,
-            { scale: 1.3, opacity: 0.08, duration: 0.36 },
-            "<"
-          );
+          tl.to(shadow, { scale: 1.3, opacity: 0.08, duration: 0.36 }, "<");
         }),
 
-      resetTo: (pad) => {
+      resetTo: (pad: Vec2) => {
         setPosition(pad);
       },
 
-      finalRunToLand: (path) =>
+      finalRunToLand: (path: Vec2[]) =>
         new Promise<void>((resolve) => {
+          const root = rootRef.current;
+          const body = bodyRef.current;
+
+          if (!root || !body) {
+            resolve();
+            return;
+          }
+
           const tl = gsap.timeline({ onComplete: resolve });
 
           path.forEach((point) => {
-            tl.to(bodyRef.current, { scaleX: 1.08, scaleY: 0.92, duration: 0.08 });
-            tl.to(rootRef.current, { y: -42, duration: 0.16, ease: "power2.out" });
+            tl.to(body, { scaleX: 1.08, scaleY: 0.92, duration: 0.08 });
+            tl.to(root, { y: -42, duration: 0.16, ease: "power2.out" });
             tl.to(
-              rootRef.current,
+              root,
               {
                 left: `${point.x}%`,
                 top: `${point.y}%`,
@@ -144,21 +173,30 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
               },
               "-=0.04"
             );
-            tl.to(rootRef.current, { y: 0, duration: 0.22, ease: "bounce.out" });
+            tl.to(root, { y: 0, duration: 0.22, ease: "bounce.out" });
           });
 
-          tl.to(bodyRef.current, {
+          tl.to(body, {
             scale: 1.08,
             duration: 0.18,
             yoyo: true,
             repeat: 1,
           });
+
+          tl.set(body, { scale: 1, scaleX: 1, scaleY: 1, rotate: 0 });
         }),
 
       pulseLock: () =>
         new Promise<void>((resolve) => {
+          const body = bodyRef.current;
+
+          if (!body) {
+            resolve();
+            return;
+          }
+
           gsap.fromTo(
-            bodyRef.current,
+            body,
             { scale: 1 },
             {
               scale: 1.08,
@@ -180,10 +218,7 @@ export const FrogActor = forwardRef<FrogActorHandle, Props>(
           className="absolute left-1/2 top-[78%] h-5 w-12 -translate-x-1/2 rounded-full bg-black/35 blur-sm"
         />
 
-        <div
-          ref={bodyRef}
-          className="relative h-20 w-20"
-        >
+        <div ref={bodyRef} className="relative h-20 w-20">
           <div
             className={`absolute inset-0 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.35)] ${
               isTeam1

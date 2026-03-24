@@ -1,4 +1,4 @@
-import { type FrogGameQuestionApi, type Question } from "./types";
+import { type FrogGameQuestionApi, type Question } from "../types";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ??
@@ -22,47 +22,71 @@ function shuffleArray<T>(items: T[]) {
   return arr;
 }
 
+function uniqueStrings(items: string[]) {
+  const map = new Map<string, string>();
+
+  for (const item of items) {
+    const clean = collapseWhitespace(item);
+    if (!clean) continue;
+    const key = canonical(clean);
+    if (!map.has(key)) {
+      map.set(key, clean);
+    }
+  }
+
+  return Array.from(map.values());
+}
+
 function normalizeQuestion(raw: FrogGameQuestionApi, index: number): Question | null {
-  const question = collapseWhitespace(raw.question_text ?? "");
+  const text = collapseWhitespace(raw.question_text ?? "");
   const correctRaw = collapseWhitespace(raw.correct_answer ?? "");
   const optionsRaw = Array.isArray(raw.options)
-    ? raw.options.filter((x): x is string => typeof x === "string").map(collapseWhitespace)
+    ? raw.options
+        .filter((x): x is string => typeof x === "string")
+        .map(collapseWhitespace)
     : [];
 
-  const options = optionsRaw.filter(Boolean);
+  let options = uniqueStrings(optionsRaw);
 
-  if (!question || options.length < 2) return null;
+  if (!text || options.length < 2) return null;
 
-  const optionCanon = options.map(canonical);
-  let correctIndex = correctRaw ? optionCanon.findIndex((o) => o === canonical(correctRaw)) : -1;
+  let correctValue = "";
 
-  if (correctIndex < 0 && /^[A-E]$/i.test(correctRaw)) {
-    const letterIdx = "ABCDE".indexOf(correctRaw.toUpperCase());
-    if (letterIdx >= 0 && letterIdx < options.length) correctIndex = letterIdx;
+  const exact = options.find((o) => canonical(o) === canonical(correctRaw));
+  if (exact) {
+    correctValue = exact;
+  } else if (/^[A-E]$/i.test(correctRaw)) {
+    const idx = "ABCDE".indexOf(correctRaw.toUpperCase());
+    if (idx >= 0 && idx < options.length) {
+      correctValue = options[idx];
+    }
+  } else if (/^\d+$/.test(correctRaw)) {
+    const idx = Number.parseInt(correctRaw, 10) - 1;
+    if (idx >= 0 && idx < options.length) {
+      correctValue = options[idx];
+    }
+  } else if (correctRaw) {
+    correctValue = correctRaw;
   }
 
-  if (correctIndex < 0 && /^\d+$/.test(correctRaw)) {
-    const n = Number.parseInt(correctRaw, 10);
-    if (Number.isFinite(n) && n >= 1 && n <= options.length) correctIndex = n - 1;
+  if (correctValue && !options.some((o) => canonical(o) === canonical(correctValue))) {
+    options.push(correctValue);
   }
 
-  if (correctIndex < 0 && correctRaw && options.length < 5) {
-    options.push(correctRaw);
-    correctIndex = options.length - 1;
-  }
+  options = uniqueStrings(options);
 
-  if (correctIndex < 0) correctIndex = 0;
+  if (options.length < 2) return null;
 
-  const correctValueCanon = canonical(options[correctIndex] ?? "");
+  const finalCorrect =
+    options.find((o) => canonical(o) === canonical(correctValue)) ?? options[0];
+
   const shuffled = shuffleArray(options);
-  let shuffledCorrectIndex = shuffled.map(canonical).findIndex((o) => o === correctValueCanon);
-  if (shuffledCorrectIndex < 0) shuffledCorrectIndex = 0;
 
   return {
     id: raw.id != null ? String(raw.id) : `q-${index}`,
-    question,
+    text,
     options: shuffled,
-    correctIndex: shuffledCorrectIndex,
+    correctAnswer: finalCorrect,
   };
 }
 
@@ -73,6 +97,7 @@ export async function fetchFrogQuizQuestions(subject?: string): Promise<Question
   if (trimmedSubject) {
     url.searchParams.set("subject", trimmedSubject);
   }
+
   const token = localStorage.getItem("access_token");
 
   const res = await fetch(url.toString(), {
@@ -85,16 +110,12 @@ export async function fetchFrogQuizQuestions(subject?: string): Promise<Question
   const text = await res.text();
 
   if (!res.ok) {
-    throw new Error(`API xato (${res.status}): ${text.slice(0, 120)}`);
+    throw new Error(`API xato (${res.status}): ${text.slice(0, 160)}`);
   }
 
   const data: FrogGameQuestionApi[] = JSON.parse(text);
 
-  const filteredBySubject = trimmedSubject
-    ? data.filter((q) => canonical(String(q.subject ?? "")) === canonical(trimmedSubject))
-    : data;
-
-  const normalized = filteredBySubject
+  const normalized = data
     .map((q, i) => normalizeQuestion(q, i))
     .filter((x): x is Question => Boolean(x));
 
@@ -134,6 +155,7 @@ export async function createFrogQuizQuestion(payload: FrogQuizQuestionCreatePayl
   });
 
   const text = await res.text();
+
   if (!res.ok) {
     throw new Error(`API error (${res.status}): ${text.slice(0, 200)}`);
   }

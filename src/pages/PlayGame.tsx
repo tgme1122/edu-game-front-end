@@ -8,7 +8,7 @@ import LugatDuelPage from "../games/lugat-duel/LugatDuelPage";
 import MathPuzzlePage from "../games/math-puzzle/MathPuzzlePage";
 import BarabanPage from "../games/baraban/BarabanPage";
 import MemoryGame from "../games/memory-game-page/MemoryGame";
-import FrogQuizPage from "../games/frog-quiz/FrogQuiz";
+import FrogQuizGame from "../games/frog-quiz/componentss/FrogQuizGame";
 
 export default function PlayGame() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,7 +32,7 @@ export default function PlayGame() {
     case "memory-game":
       return <MemoryGame />;
     case "frog-quiz":
-      return <FrogQuizPage />;
+      return <FrogQuizGame />;
     default:
       return <ComingSoon title="O‘yin topilmadi (yoki tez kunda)" />;
   }

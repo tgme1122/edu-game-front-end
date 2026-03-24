@@ -1,10 +1,11 @@
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { TeamId } from "../types";
 import { useFrogQuizStore } from "../store/useFrogQuizStore";
-import { cn } from "@/lib/utils";
+import { Card } from "../../../components/ui/Card";
+import { Badge } from "../../../components/ui/Badge";
+import { Button } from "@base-ui/react/button";
+import { cn } from "../../../lib/utils";
+
 
 type Props = {
   teamId: TeamId;
@@ -83,7 +84,7 @@ export function TeamPanel({ teamId }: Props) {
               key={option}
               type="button"
               disabled={!canSelect}
-              onClick={() => selectAnswer(teamId, option)}
+              onClick={() => selectAnswer(option)}
               className={cn(
                 "h-auto min-h-14 w-full justify-start rounded-2xl border px-4 py-4 text-left text-base font-semibold transition-all",
                 isSelected
@@ -91,7 +92,6 @@ export function TeamPanel({ teamId }: Props) {
                   : "border-white/10 bg-slate-900/70 text-white hover:border-white/25 hover:bg-slate-800/80",
                 !canSelect && !isSelected && "opacity-70"
               )}
-              variant="ghost"
             >
               <span className="line-clamp-2">{option}</span>
             </Button>

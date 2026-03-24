@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { computeWinner } from "../lib/computeWinner";
 import type {
   FrogState,
   Question,
@@ -10,109 +9,193 @@ import type {
   Winner,
 } from "../types";
 
+type GameSetup = {
+  teamNames?: Partial<Record<TeamId, string>>;
+  lives?: number;
+};
+
 type FrogQuizStore = {
   phase: TurnPhase;
   questions: Question[];
   questionIndex: number;
+  activeSelector: TeamId | null;
   winner: Winner;
   teams: Record<TeamId, TeamState>;
   frogs: Record<TeamId, FrogState>;
 
-  initialize: (questions: Question[], teamNames?: Partial<Record<TeamId, string>>) => void;
-  selectAnswer: (teamId: TeamId, answer: string) => void;
+initialize: (
+  questions: Question[],
+  setup?: GameSetup
+) => void;
+
+  restartGame: () => void;
+
+  activateTeam: (teamId: TeamId) => void;
+  selectAnswer: (answer: string) => void;
+
   beginResolving: () => void;
   finishResolution: (results: ResolutionResult[]) => void;
-  prepareNextQuestion: () => void;
-  setPhase: (phase: TurnPhase) => void;
-  resetGame: () => void;
+  prepareNextRound: () => void;
 };
 
-const createInitialTeams = (
-  teamNames?: Partial<Record<TeamId, string>>
-): Record<TeamId, TeamState> => ({
-  team1: {
-    id: "team1",
-    name: teamNames?.team1 ?? "Team 1",
-    score: 0,
-    lives: 3,
-    lockedAnswer: null,
-    isLocked: false,
-    lastResult: null,
-  },
-  team2: {
-    id: "team2",
-    name: teamNames?.team2 ?? "Team 2",
-    score: 0,
-    lives: 3,
-    lockedAnswer: null,
-    isLocked: false,
-    lastResult: null,
-  },
-});
+function makeTeams(
+  setup?: {
+    teamNames?: Partial<Record<TeamId, string>>;
+    lives?: number;
+  }
+): Record<TeamId, TeamState> {
+  const initialLives = Math.max(1, setup?.lives ?? 3);
 
-const createInitialFrogs = (): Record<TeamId, FrogState> => ({
-  team1: { teamId: "team1", padIndex: 0, status: "ready", sunk: false },
-  team2: { teamId: "team2", padIndex: 0, status: "ready", sunk: false },
-});
+  return {
+    team1: {
+      id: "team1",
+      name: setup?.teamNames?.team1 ?? "Team Alpha",
+      score: 0,
+      lives: initialLives,
+      lockedAnswer: null,
+      isLocked: false,
+      lastCorrect: null,
+    },
+    team2: {
+      id: "team2",
+      name: setup?.teamNames?.team2 ?? "Team Beta",
+      score: 0,
+      lives: initialLives,
+      lockedAnswer: null,
+      isLocked: false,
+      lastCorrect: null,
+    },
+  };
+}
+
+function makeFrogs(): Record<TeamId, FrogState> {
+  return {
+    team1: { teamId: "team1", step: 0, sunk: false },
+    team2: { teamId: "team2", step: 0, sunk: false },
+  };
+}
+
+function computeWinner(
+  teams: Record<TeamId, TeamState>,
+  frogs: Record<TeamId, FrogState>
+): Winner {
+  if (teams.team1.lives <= 0 && teams.team2.lives > 0) return "team2";
+  if (teams.team2.lives <= 0 && teams.team1.lives > 0) return "team1";
+
+  if (teams.team1.score > teams.team2.score) return "team1";
+  if (teams.team2.score > teams.team1.score) return "team2";
+
+  if (frogs.team1.step > frogs.team2.step) return "team1";
+  if (frogs.team2.step > frogs.team1.step) return "team2";
+
+  if (teams.team1.lives > teams.team2.lives) return "team1";
+  if (teams.team2.lives > teams.team1.lives) return "team2";
+
+  return "draw";
+}
 
 export const useFrogQuizStore = create<FrogQuizStore>((set, get) => ({
   phase: "idle",
   questions: [],
   questionIndex: 0,
+  activeSelector: "team1",
   winner: null,
-  teams: createInitialTeams(),
-  frogs: createInitialFrogs(),
+  teams: makeTeams(),
+  frogs: makeFrogs(),
 
-  initialize: (questions, teamNames) =>
-    set({
-      phase: questions.length ? "question-active" : "idle",
-      questions,
-      questionIndex: 0,
-      winner: null,
-      teams: createInitialTeams(teamNames),
-      frogs: createInitialFrogs(),
+initialize: (questions, setup) =>
+  set({
+    phase: questions.length ? "question-active" : "idle",
+    questions,
+    questionIndex: 0,
+    activeSelector: "team1",
+    winner: null,
+    teams: makeTeams(setup),
+    frogs: makeFrogs(),
+  }),
+
+restartGame: () => {
+  const state = get();
+  const lives = Math.max(state.teams.team1.lives, state.teams.team2.lives, 1);
+
+  set({
+    phase: state.questions.length ? "question-active" : "idle",
+    questionIndex: 0,
+    activeSelector: "team1",
+    winner: null,
+    teams: makeTeams({
+      teamNames: {
+        team1: state.teams.team1.name,
+        team2: state.teams.team2.name,
+      },
+      lives,
     }),
+    frogs: makeFrogs(),
+  });
+},
 
-  selectAnswer: (teamId, answer) => {
+  activateTeam: (teamId) => {
     const state = get();
-    if (!["question-active", "team1-locked", "team2-locked"].includes(state.phase)) return;
+    if (!["question-active", "team1-locked", "team2-locked"].includes(state.phase)) {
+      return;
+    }
 
     const team = state.teams[teamId];
-    if (team.isLocked) return;
+    if (team.isLocked || team.lives <= 0) return;
+
+    set({ activeSelector: teamId });
+  },
+
+  selectAnswer: (answer) => {
+    const state = get();
+    const activeTeamId = state.activeSelector;
+
+    if (!activeTeamId) return;
+    if (!["question-active", "team1-locked", "team2-locked"].includes(state.phase)) {
+      return;
+    }
+
+    const activeTeam = state.teams[activeTeamId];
+    if (activeTeam.isLocked || activeTeam.lives <= 0) return;
 
     const nextTeams = {
       ...state.teams,
-      [teamId]: {
-        ...team,
+      [activeTeamId]: {
+        ...activeTeam,
         lockedAnswer: answer,
         isLocked: true,
       },
     };
 
-    const bothLocked = nextTeams.team1.isLocked && nextTeams.team2.isLocked;
+    const team1Locked = nextTeams.team1.isLocked;
+    const team2Locked = nextTeams.team2.isLocked;
 
-    let nextPhase: TurnPhase = state.phase;
-    if (bothLocked) nextPhase = "both-locked";
-    else nextPhase = teamId === "team1" ? "team1-locked" : "team2-locked";
+    if (team1Locked && team2Locked) {
+      set({
+        teams: nextTeams,
+        activeSelector: null,
+        phase: "both-locked",
+      });
+      return;
+    }
+
+    const nextSelector: TeamId =
+      activeTeamId === "team1" ? "team2" : "team1";
 
     set({
       teams: nextTeams,
-      phase: nextPhase,
+      activeSelector: nextSelector,
+      phase: activeTeamId === "team1" ? "team1-locked" : "team2-locked",
     });
   },
 
-  beginResolving: () => set({ phase: "resolving" }),
+  beginResolving: () => set({ phase: "resolving", activeSelector: null }),
 
   finishResolution: (results) => {
     const state = get();
 
-    const nextTeams = {
-      ...state.teams,
-    };
-
-    const nextFrogs = {
-      ...state.frogs,
-    };
+    const nextTeams = { ...state.teams };
+    const nextFrogs = { ...state.frogs };
 
     for (const result of results) {
       const team = nextTeams[result.teamId];
@@ -122,33 +205,33 @@ export const useFrogQuizStore = create<FrogQuizStore>((set, get) => ({
         nextTeams[result.teamId] = {
           ...team,
           score: team.score + 1,
-          lastResult: "correct",
+          lastCorrect: true,
         };
         nextFrogs[result.teamId] = {
           ...frog,
-          padIndex: result.nextPadIndex,
-          status: "ready",
+          step: result.nextStep,
           sunk: false,
         };
       } else {
+        const nextLives = Math.max(0, team.lives - 1);
+
         nextTeams[result.teamId] = {
           ...team,
-          lives: Math.max(0, team.lives - 1),
-          lastResult: "wrong",
+          lives: nextLives,
+          lastCorrect: false,
         };
         nextFrogs[result.teamId] = {
           ...frog,
-          status: result.isEliminated ? "sinking" : "recovering",
           sunk: result.isEliminated,
         };
       }
     }
 
     const isLastQuestion = state.questionIndex >= state.questions.length - 1;
-    const someoneDead =
+    const someoneOut =
       nextTeams.team1.lives <= 0 || nextTeams.team2.lives <= 0;
 
-    const shouldEnd = isLastQuestion || someoneDead;
+    const shouldEnd = isLastQuestion || someoneOut;
 
     set({
       teams: nextTeams,
@@ -158,49 +241,40 @@ export const useFrogQuizStore = create<FrogQuizStore>((set, get) => ({
     });
   },
 
-  prepareNextQuestion: () => {
+  prepareNextRound: () => {
     const state = get();
+
+    const nextSelector: TeamId =
+      state.teams.team1.lives > 0 ? "team1" : "team2";
+
     set({
-      questionIndex: state.questionIndex + 1,
       phase: "question-active",
+      questionIndex: state.questionIndex + 1,
+      activeSelector: nextSelector,
       teams: {
         team1: {
           ...state.teams.team1,
           lockedAnswer: null,
           isLocked: false,
-          lastResult: null,
+          lastCorrect: null,
         },
         team2: {
           ...state.teams.team2,
           lockedAnswer: null,
           isLocked: false,
-          lastResult: null,
+          lastCorrect: null,
         },
       },
       frogs: {
         team1: {
           ...state.frogs.team1,
-          status: state.teams.team1.lives > 0 ? "ready" : "sinking",
           sunk: state.teams.team1.lives <= 0,
         },
         team2: {
           ...state.frogs.team2,
-          status: state.teams.team2.lives > 0 ? "ready" : "sinking",
           sunk: state.teams.team2.lives <= 0,
         },
       },
     });
   },
-
-  setPhase: (phase) => set({ phase }),
-
-  resetGame: () =>
-    set({
-      phase: "idle",
-      questions: [],
-      questionIndex: 0,
-      winner: null,
-      teams: createInitialTeams(),
-      frogs: createInitialFrogs(),
-    }),
 }));
